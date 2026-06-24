@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Người học – EduManager{% endblock %}
+{% block page_title %}Quản lý người học{% endblock %}
+{% block page_sub %}Danh sách, hồ sơ và kết quả học tập{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Danh sách người học</div>
+      <div class="card-sub">{{ student_data|length }} học viên {% if q or selected_class %}(đang lọc){% endif %}</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <a href="{{ url_for('admin.add_student') }}" class="btn-sm btn-primary">
+        <i class="ti ti-user-plus"></i> Thêm mới
+      </a>
+    </div>
+  </div>
+
+  <div class="filter-row">
+    <form method="GET" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%">
+      <select name="class_id" class="select-sm" onchange="this.form.submit()">
+        <option value="">Tất cả lớp</option>
+        {% for cls in classrooms %}
+        <option value="{{ cls.id }}" {% if selected_class == cls.id %}selected{% endif %}>{{ cls.name }}</option>
+        {% endfor %}
+      </select>
+      <div style="display:flex;align-items:center;gap:8px;flex:1;max-width:280px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:0 12px">
+        <i class="ti ti-search" style="color:var(--text-tertiary);font-size:14px"></i>
+        <input type="text" name="q" value="{{ q }}" class="search-input"
+               placeholder="Tìm theo tên, mã số..." style="border:none;padding:7px 0;flex:1;background:transparent">
+      </div>
+      <button type="submit" class="btn-sm btn-primary"><i class="ti ti-search"></i> Tìm kiếm</button>
+      {% if q or selected_class %}
+      <a href="{{ url_for('admin.students') }}" class="btn-sm">
+        <i class="ti ti-x"></i> Xóa bộ lọc
+      </a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Học viên</th>
+        <th>Mã HV</th>
+        <th>Lớp</th>
+        <th>Ngày sinh</th>
+        <th>Điện thoại</th>
+        <th>Điểm TB</th>
+        <th>Thao tác</th>
+      </tr></thead>
+      <tbody>
+        {% for item in student_data %}
+        {% set s = item.user %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="avatar" style="background:{{ s.avatar_color }}">{{ s.initials }}</div>
+              <div>
+                <div style="font-weight:700;font-size:13.5px">{{ s.name }}</div>
+                <div style="font-size:11.5px;color:var(--text-tertiary)">{{ s.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="font-mono" style="font-size:12px;background:var(--gray-100);padding:2px 8px;border-radius:4px;color:var(--text-secondary)">
+              {{ s.student_code or '—' }}
+            </span>
+          </td>
+          <td>
+            {% if item.classroom %}
+            <span style="font-weight:600;font-size:12.5px;background:var(--brand-50);color:var(--brand-700);padding:3px 10px;border-radius:20px">{{ item.classroom.name }}</span>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td style="color:var(--text-secondary);font-size:12.5px">{{ s.birthdate or '—' }}</td>
+          <td style="color:var(--text-secondary);font-size:12.5px;font-family:monospace">{{ s.phone or '—' }}</td>
+          <td>
+            {% if item.avg is not none %}
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="score {% if item.avg >= 8 %}a{% elif item.avg >= 7 %}b{% elif item.avg >= 5 %}c{% else %}f{% endif %}" style="font-size:15px">{{ item.avg }}</span>
+              <span class="xep-loai {% if item.avg >= 8 %}gioi{% elif item.avg >= 7 %}kha{% elif item.avg >= 5 %}tb{% else %}yeu{% endif %}" style="font-size:10.5px">
+                {% if item.avg >= 9 %}Xuất sắc{% elif item.avg >= 8 %}Giỏi{% elif item.avg >= 7 %}Khá{% elif item.avg >= 5 %}TB{% else %}Yếu{% endif %}
+              </span>
+            </div>
+            {% else %}<span class="text-muted" style="font-size:12px">Chưa có điểm</span>{% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('admin.edit_student', student_id=s.id) }}" class="btn-sm" style="padding:5px 10px">
+              <i class="ti ti-edit" style="font-size:14px"></i> Sửa
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;padding:48px;color:var(--text-tertiary)">
+          <i class="ti ti-users-off" style="font-size:36px;display:block;margin-bottom:10px"></i>
+          Không tìm thấy học viên phù hợp
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if student_data %}
+  <div class="pagination">
+    <div class="page-info">Hiển thị {{ student_data|length }} học viên</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

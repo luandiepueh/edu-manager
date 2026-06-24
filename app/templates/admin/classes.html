@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Lớp học – EduManager{% endblock %}
+{% block page_title %}Quản lý lớp học{% endblock %}
+{% block page_sub %}Theo dõi tiến độ và kết quả từng lớp{% endblock %}
+
+{% block content %}
+<div class="class-grid">
+  {% for item in class_data %}
+  {% set cls = item.classroom %}
+  {% set is_active = cls.status == 'active' %}
+  <div class="class-card">
+    <div class="class-card-accent {% if is_active %}{% else %}gray{% endif %}"></div>
+    <div class="class-card-body">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
+        <div>
+          <div class="class-name">{{ cls.name }}</div>
+          <div class="class-course">{{ cls.course_name }}</div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">{{ cls.year }}</div>
+        </div>
+        <span class="xep-loai {% if is_active %}gioi{% else %}tb{% endif %}">
+          {{ '● Đang học' if is_active else '◼ Kết thúc' }}
+        </span>
+      </div>
+
+      {% if item.teacher %}
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--gray-50);border-radius:var(--radius-md);margin-bottom:14px">
+        <div class="avatar-sm" style="background:#185FA5">{{ item.teacher.initials }}</div>
+        <div>
+          <div style="font-size:11px;color:var(--text-tertiary)">Giảng viên</div>
+          <div style="font-size:12.5px;font-weight:600;color:var(--text-primary)">{{ item.teacher.name }}</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="class-stats">
+        <div class="class-stat">
+          <div class="class-stat-val">{{ cls.student_count }}</div>
+          <div class="class-stat-lbl">Học viên</div>
+        </div>
+        <div class="class-stat">
+          <div class="class-stat-val" style="color:var(--brand-600)">{{ cls.average_score or '—' }}</div>
+          <div class="class-stat-lbl">Điểm TB</div>
+        </div>
+        <div class="class-stat">
+          <div class="class-stat-val" style="color:var(--success-600)">{{ cls.pass_rate if cls.pass_rate is not none else '—' }}{% if cls.pass_rate is not none %}%{% endif %}</div>
+          <div class="class-stat-lbl">Đạt</div>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill {% if not is_active %}gray{% endif %}" style="width:{{ cls.progress }}%"></div>
+        </div>
+        <div class="progress-label">
+          <span>Tiến độ khóa học</span>
+          <span style="font-weight:700;color:{% if is_active %}var(--brand-600){% else %}var(--text-tertiary){% endif %}">{{ cls.progress }}%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="class-card-footer">
+      <a href="{{ url_for('admin.grades') }}?class_id={{ cls.id }}" class="btn-sm" style="flex:1;justify-content:center">
+        <i class="ti ti-clipboard-list"></i> Bảng điểm
+      </a>
+      <a href="{{ url_for('admin.students') }}?class_id={{ cls.id }}" class="btn-sm" style="flex:1;justify-content:center">
+        <i class="ti ti-users"></i> Học viên
+      </a>
+    </div>
+  </div>
+  {% else %}
+  <div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--text-tertiary)">
+    <i class="ti ti-building-off" style="font-size:40px;display:block;margin-bottom:12px"></i>
+    Chưa có lớp học nào được tạo
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

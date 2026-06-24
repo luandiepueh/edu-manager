@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập – EduManager</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-container" id="flash-container">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}"><i class="ti ti-alert-circle"></i> {{ message }}</div>
+  {% endfor %}
+</div>
+<script>setTimeout(()=>{const c=document.getElementById('flash-container');if(c){c.style.transition='opacity 0.4s';c.style.opacity='0';setTimeout(()=>c.remove(),400)}},3200)</script>
+{% endif %}
+{% endwith %}
+
+<div class="login-page">
+
+  <!-- Left panel -->
+  <div class="login-left">
+    <div class="login-logo-wrap">
+      <div class="login-logo-icon"><i class="ti ti-school"></i></div>
+      <div class="login-brand-name">EduManager</div>
+      <div class="login-brand-sub">Hệ thống quản lý đào tạo chuyên nghiệp</div>
+    </div>
+
+    <div class="login-tagline">
+      <h1>Quản lý đào tạo<br><span>hiệu quả & minh bạch</span></h1>
+      <p>Nền tảng tập trung cho quản trị viên, giáo viên và học viên — theo dõi tiến độ, nhập điểm và xem kết quả học tập trong thời gian thực.</p>
+    </div>
+
+    <div class="login-features">
+      <div class="login-feature"><i class="ti ti-chart-bar"></i>Dashboard tổng quan với thống kê thời gian thực</div>
+      <div class="login-feature"><i class="ti ti-users"></i>Quản lý học viên & lớp học đa cấp</div>
+      <div class="login-feature"><i class="ti ti-clipboard-check"></i>Nhập điểm trực tiếp trên web — tính TB tự động</div>
+      <div class="login-feature"><i class="ti ti-shield-check"></i>Phân quyền rõ ràng: Admin · Giáo viên · Học viên</div>
+    </div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <div class="login-form-title">Chào mừng trở lại</div>
+      <div class="login-form-sub">Đăng nhập để truy cập hệ thống</div>
+
+      <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+        <div class="form-group">
+          <label class="form-label"><i class="ti ti-mail" style="font-size:13px;margin-right:4px"></i>Email đăng nhập</label>
+          <input type="email" name="email" id="email-input" class="form-control"
+                 placeholder="example@edu.vn" required autofocus autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><i class="ti ti-lock" style="font-size:13px;margin-right:4px"></i>Mật khẩu</label>
+          <div style="position:relative">
+            <input type="password" name="password" id="pass-input" class="form-control"
+                   placeholder="••••••••" required autocomplete="current-password" style="padding-right:42px">
+            <button type="button" onclick="togglePass()" id="eye-btn"
+              style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-tertiary);font-size:16px;padding:4px">
+              <i class="ti ti-eye" id="eye-icon"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login">
+          <i class="ti ti-login" style="margin-right:6px"></i>Đăng nhập
+        </button>
+      </form>
+
+      <div class="divider"><span>Tài khoản demo</span></div>
+
+      <div class="demo-box">
+        <div class="demo-box-title">Nhấn để đăng nhập nhanh</div>
+        <div class="demo-accounts">
+          <div class="demo-account" onclick="quickLogin('admin@edu.vn','admin123')">
+            <div class="avatar" style="background:linear-gradient(135deg,#0a1628,#1e3a8a);width:32px;height:32px;font-size:11px">QT</div>
+            <div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--text-primary)">Quản trị viên</div>
+              <div class="demo-email">admin@edu.vn</div>
+            </div>
+            <span class="demo-role admin">Admin</span>
+            <i class="ti ti-arrow-right" style="margin-left:auto;color:var(--text-tertiary);font-size:14px"></i>
+          </div>
+          <div class="demo-account" onclick="quickLogin('hoa.nguyen@edu.vn','teacher123')">
+            <div class="avatar" style="background:linear-gradient(135deg,#1d5499,#2563eb);width:32px;height:32px;font-size:11px">NH</div>
+            <div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--text-primary)">Nguyễn Thị Hoa</div>
+              <div class="demo-email">hoa.nguyen@edu.vn</div>
+            </div>
+            <span class="demo-role teacher">Giáo viên</span>
+            <i class="ti ti-arrow-right" style="margin-left:auto;color:var(--text-tertiary);font-size:14px"></i>
+          </div>
+          <div class="demo-account" onclick="quickLogin('hv001@edu.vn','student123')">
+            <div class="avatar" style="background:linear-gradient(135deg,#059669,#10b981);width:32px;height:32px;font-size:11px">NA</div>
+            <div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--text-primary)">Nguyễn Văn An</div>
+              <div class="demo-email">hv001@edu.vn</div>
+            </div>
+            <span class="demo-role student">Học viên</span>
+            <i class="ti ti-arrow-right" style="margin-left:auto;color:var(--text-tertiary);font-size:14px"></i>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;text-align:center;font-size:11.5px;color:var(--text-tertiary)">
+        EduManager &copy; 2024 &nbsp;·&nbsp; Hệ thống quản lý đào tạo
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function quickLogin(email, pass) {
+  document.getElementById('email-input').value = email;
+  document.getElementById('pass-input').value = pass;
+  document.getElementById('loginForm').submit();
+}
+function togglePass() {
+  const inp = document.getElementById('pass-input');
+  const icon = document.getElementById('eye-icon');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'ti ti-eye-off';
+  } else {
+    inp.type = 'password';
+    icon.className = 'ti ti-eye';
+  }
+}
+</script>
+</body>
+</html>

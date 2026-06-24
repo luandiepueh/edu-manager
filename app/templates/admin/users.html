@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Giáo viên{% endblock %}
+{% block page_title %}Quản lý giáo viên{% endblock %}
+{% block page_sub %}Danh sách giảng viên & phân công lớp{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Danh sách giáo viên ({{ teacher_data|length }})</span>
+    <a href="{{ url_for('admin.add_teacher') }}" class="btn-sm btn-primary">
+      <i class="ti ti-plus"></i> Thêm giáo viên
+    </a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Họ tên</th>
+        <th>Email</th>
+        <th>Lớp phụ trách</th>
+        <th>Tham gia</th>
+      </tr></thead>
+      <tbody>
+        {% for item in teacher_data %}
+        {% set t = item.user %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:9px">
+              <div class="avatar" style="background:#185FA5">{{ t.initials }}</div>
+              <div>
+                <div style="font-weight:500">{{ t.name }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="text-secondary font-mono" style="font-size:12px">{{ t.email }}</td>
+          <td>
+            {% for c in item.classes %}
+            <span class="xep-loai kha" style="margin-right:4px">{{ c }}</span>
+            {% else %}
+            <span class="text-muted">Chưa phân công</span>
+            {% endfor %}
+          </td>
+          <td class="text-muted" style="font-size:11.5px">{{ t.created_at.strftime('%d/%m/%Y') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center;color:var(--color-text-tertiary);padding:28px">Chưa có giáo viên</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

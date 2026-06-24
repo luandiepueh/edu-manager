@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}Nhập điểm – {{ classroom.name }}{% endblock %}
+{% block page_title %}Nhập điểm – {{ classroom.name }}{% endblock %}
+{% block page_sub %}{{ classroom.course_name }} · {{ semester }}{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-info" style="margin-bottom:4px">
+  <i class="ti ti-info-circle"></i>
+  <span>Nhập điểm trực tiếp vào bảng. Điểm TB và xếp loại <strong>tính tự động</strong> theo thời gian thực. Nhấn <strong>Lưu điểm</strong> để lưu vào hệ thống.</span>
+</div>
+
+<div class="card">
+  <form method="POST">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Bảng điểm · {{ classroom.name }}</div>
+        <div class="card-sub">{{ classroom.student_count }} học viên · {{ semester }}</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <select name="semester" class="select-sm" id="semSelect">
+          {% for s in semesters %}
+          <option value="{{ s }}" {% if semester == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn-sm btn-success">
+          <i class="ti ti-device-floppy"></i> Lưu điểm
+        </button>
+        <a href="{{ url_for('teacher.dashboard') }}" class="btn-sm">
+          <i class="ti ti-arrow-left"></i> Quay lại
+        </a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:50px">#</th>
+          <th>Họ tên học viên</th>
+          <th style="text-align:center">Chuyên đề 1<br><span style="font-weight:400;text-transform:none;letter-spacing:0">/10</span></th>
+          <th style="text-align:center">Chuyên đề 2<br><span style="font-weight:400;text-transform:none;letter-spacing:0">/10</span></th>
+          <th style="text-align:center">Thực hành<br><span style="font-weight:400;text-transform:none;letter-spacing:0">/10</span></th>
+          <th style="text-align:center">Tiểu luận<br><span style="font-weight:400;text-transform:none;letter-spacing:0">/10</span></th>
+          <th style="text-align:center">Điểm TB</th>
+          <th>Xếp loại</th>
+        </tr></thead>
+        <tbody>
+          {% for sc in enrollments %}
+          {% set s = sc.student %}
+          {% set g = grade_map.get(s.id) %}
+          <tr data-id="{{ s.id }}">
+            <td style="color:var(--text-tertiary);font-size:12px">{{ loop.index }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="avatar-sm" style="background:{{ s.avatar_color }}">{{ s.initials }}</div>
+                <div>
+                  <div style="font-weight:700;font-size:13px">{{ s.name }}</div>
+                  <div style="font-size:11px;color:var(--text-tertiary)">{{ s.student_code or '' }}</div>
+                </div>
+              </div>
+            </td>
+            <td style="text-align:center">
+              <input class="grade-input" type="number" min="0" max="10" step="0.1"
+                     name="grade_{{ s.id }}_chuyen_de_1"
+                     value="{{ g.chuyen_de_1 if g and g.chuyen_de_1 is not none else '' }}"
+                     oninput="calcAvg({{ s.id }})">
+            </td>
+            <td style="text-align:center">
+              <input class="grade-input" type="number" min="0" max="10" step="0.1"
+                     name="grade_{{ s.id }}_chuyen_de_2"
+                     value="{{ g.chuyen_de_2 if g and g.chuyen_de_2 is not none else '' }}"
+                     oninput="calcAvg({{ s.id }})">
+            </td>
+            <td style="text-align:center">
+              <input class="grade-input" type="number" min="0" max="10" step="0.1"
+                     name="grade_{{ s.id }}_thuc_hanh"
+                     value="{{ g.thuc_hanh if g and g.thuc_hanh is not none else '' }}"
+                     oninput="calcAvg({{ s.id }})">
+            </td>
+            <td style="text-align:center">
+              <input class="grade-input" type="number" min="0" max="10" step="0.1"
+                     name="grade_{{ s.id }}_tieu_luan"
+                     value="{{ g.tieu_luan if g and g.tieu_luan is not none else '' }}"
+                     oninput="calcAvg({{ s.id }})">
+            </td>
+            <td style="text-align:center">
+              <span id="avg-{{ s.id }}" class="score {% if g and g.score_class %}{{ g.score_class }}{% endif %}" style="font-size:17px;font-weight:800">
+                {% if g and g.average is not none %}{{ g.average }}{% else %}—{% endif %}
+              </span>
+            </td>
+            <td id="xl-{{ s.id }}">
+              {% if g and g.average is not none %}
+              <span class="xep-loai {{ g.xep_loai[1] }}">{{ g.xep_loai[0] }}</span>
+              {% else %}<span style="color:var(--text-tertiary);font-size:12px">—</span>{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" style="text-align:center;padding:48px;color:var(--text-tertiary)">
+            <i class="ti ti-users-off" style="font-size:32px;display:block;margin-bottom:10px"></i>
+            Lớp chưa có học viên nào
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if enrollments %}
+    <div style="padding:14px 20px;border-top:1px solid var(--border-light);display:flex;gap:10px;background:var(--gray-50)">
+      <button type="submit" class="btn-sm btn-success"><i class="ti ti-device-floppy"></i> Lưu điểm</button>
+      <a href="{{ url_for('teacher.dashboard') }}" class="btn-sm"><i class="ti ti-arrow-left"></i> Quay lại</a>
+    </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('semSelect').addEventListener('change', function() {
+  window.location = window.location.pathname + '?semester=' + encodeURIComponent(this.value);
+});
+
+function calcAvg(sid) {
+  const fields = ['chuyen_de_1', 'chuyen_de_2', 'thuc_hanh', 'tieu_luan'];
+  const scores = fields
+    .map(f => document.querySelector(`[name="grade_${sid}_${f}"]`).value)
+    .filter(v => v !== '')
+    .map(Number);
+
+  const avgEl = document.getElementById('avg-' + sid);
+  const xlEl  = document.getElementById('xl-' + sid);
+
+  if (!scores.length) {
+    avgEl.textContent = '—';
+    avgEl.className = 'score';
+    xlEl.innerHTML = '<span style="color:var(--text-tertiary);font-size:12px">—</span>';
+    return;
+  }
+
+  const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length * 10) / 10;
+  avgEl.textContent = avg;
+
+  let label, cls, scoreClass;
+  if (avg >= 9)      { label = 'Xuất sắc'; cls = 'gioi'; scoreClass = 'a'; }
+  else if (avg >= 8) { label = 'Giỏi';     cls = 'gioi'; scoreClass = 'a'; }
+  else if (avg >= 7) { label = 'Khá';      cls = 'kha';  scoreClass = 'b'; }
+  else if (avg >= 5) { label = 'Trung bình'; cls = 'tb'; scoreClass = 'c'; }
+  else               { label = 'Yếu';      cls = 'yeu';  scoreClass = 'f'; }
+
+  avgEl.className = `score ${scoreClass}`;
+  avgEl.style.fontSize = '17px';
+  avgEl.style.fontWeight = '800';
+  xlEl.innerHTML = `<span class="xep-loai ${cls}">${label}</span>`;
+}
+</script>
+{% endblock %}

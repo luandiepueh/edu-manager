@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Bảng điểm{% endblock %}
+{% block page_title %}Bảng điểm{% endblock %}
+{% block page_sub %}Xem kết quả học tập theo lớp{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">
+      {% if selected_classroom %}Bảng điểm – {{ selected_classroom.name }} / {{ semester }}
+      {% else %}Chọn lớp để xem bảng điểm{% endif %}
+    </span>
+    {% if selected_classroom %}
+    <a href="{{ url_for('teacher.grades', class_id=selected_class) }}" class="btn-sm btn-primary">
+      <i class="ti ti-edit"></i> Nhập điểm
+    </a>
+    {% endif %}
+  </div>
+
+  <div class="filter-row">
+    <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap">
+      <select name="class_id" class="select-sm" onchange="this.form.submit()">
+        <option value="">-- Chọn lớp --</option>
+        {% for cls in classrooms %}
+        <option value="{{ cls.id }}" {% if selected_class == cls.id %}selected{% endif %}>{{ cls.name }}</option>
+        {% endfor %}
+      </select>
+      {% if selected_class %}
+      <select name="semester" class="select-sm" onchange="this.form.submit()">
+        {% for s in semesters %}
+        <option value="{{ s }}" {% if semester == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <input type="hidden" name="class_id" value="{{ selected_class }}">
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Mã HV</th>
+        <th>Họ tên</th>
+        <th>Chuyên đề 1</th>
+        <th>Chuyên đề 2</th>
+        <th>Thực hành</th>
+        <th>Tiểu luận</th>
+        <th>Điểm TB</th>
+        <th>Xếp loại</th>
+      </tr></thead>
+      <tbody>
+        {% for row in rows %}
+        {% set s = row.student %}
+        {% set g = row.grade %}
+        <tr>
+          <td class="text-muted font-mono" style="font-size:11.5px">{{ s.student_code or '—' }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="avatar-sm" style="background:{{ s.avatar_color }}">{{ s.initials }}</div>
+              {{ s.name }}
+            </div>
+          </td>
+          {% if g %}
+          <td class="score {% if g.chuyen_de_1 and g.chuyen_de_1 >= 8 %}a{% elif g.chuyen_de_1 and g.chuyen_de_1 >= 7 %}b{% elif g.chuyen_de_1 and g.chuyen_de_1 >= 5 %}c{% elif g.chuyen_de_1 %}f{% endif %}">
+            {{ g.chuyen_de_1 or '—' }}</td>
+          <td class="score {% if g.chuyen_de_2 and g.chuyen_de_2 >= 8 %}a{% elif g.chuyen_de_2 and g.chuyen_de_2 >= 7 %}b{% elif g.chuyen_de_2 and g.chuyen_de_2 >= 5 %}c{% elif g.chuyen_de_2 %}f{% endif %}">
+            {{ g.chuyen_de_2 or '—' }}</td>
+          <td class="score {% if g.thuc_hanh and g.thuc_hanh >= 8 %}a{% elif g.thuc_hanh and g.thuc_hanh >= 7 %}b{% elif g.thuc_hanh and g.thuc_hanh >= 5 %}c{% elif g.thuc_hanh %}f{% endif %}">
+            {{ g.thuc_hanh or '—' }}</td>
+          <td class="score {% if g.tieu_luan and g.tieu_luan >= 8 %}a{% elif g.tieu_luan and g.tieu_luan >= 7 %}b{% elif g.tieu_luan and g.tieu_luan >= 5 %}c{% elif g.tieu_luan %}f{% endif %}">
+            {{ g.tieu_luan or '—' }}</td>
+          <td class="score {{ g.score_class }}">{{ g.average or '—' }}</td>
+          <td>
+            {% if g.average %}
+            <span class="xep-loai {{ g.xep_loai[1] }}">{{ g.xep_loai[0] }}</span>
+            {% else %}—{% endif %}
+          </td>
+          {% else %}
+          <td colspan="6" style="color:var(--color-text-tertiary);font-size:12px">Chưa nhập điểm</td>
+          {% endif %}
+        </tr>
+        {% else %}
+        {% if not selected_class %}
+        <tr><td colspan="8" style="text-align:center;color:var(--color-text-tertiary);padding:32px">Chọn lớp để xem bảng điểm</td></tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;color:var(--color-text-tertiary);padding:32px">Lớp này chưa có học viên</td></tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

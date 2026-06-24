@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Database (không đưa lên GitHub — server sẽ tạo mới)
+instance/
+*.db
+*.sqlite3
+
+# Environment secrets
+.env
+.env.*
+config.local.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Cloudflare tunnel credentials (bảo mật)
+*.json
+*.pem

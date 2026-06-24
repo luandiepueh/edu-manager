@@ -1,0 +1,419 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{display:flex;height:600px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+.sidebar{width:200px;background:#0F2952;display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:18px 16px;border-bottom:0.5px solid rgba(255,255,255,0.1)}
+.logo-text{color:#fff;font-size:14px;font-weight:500;line-height:1.3}
+.logo-sub{color:rgba(255,255,255,0.5);font-size:11px;margin-top:2px}
+.nav{padding:12px 0;flex:1}
+.nav-group{margin-bottom:4px}
+.nav-label{padding:8px 16px 4px;font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:0.08em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:13px;color:rgba(255,255,255,0.65);cursor:pointer;transition:background 0.15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,0.15);color:#fff}
+.nav-item i{font-size:16px;flex-shrink:0}
+.badge{margin-left:auto;background:rgba(255,255,255,0.15);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px}
+.badge.red{background:#c0392b}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.page-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.breadcrumb{font-size:12px;color:var(--color-text-tertiary)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 12px;font-size:13px;color:var(--color-text-secondary)}
+.search-bar i{font-size:14px}
+.avatar{width:30px;height:30px;border-radius:50%;background:#1D9E75;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:500;cursor:pointer}
+.content{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:16px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.stat-label i{font-size:14px}
+.stat-value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-delta{font-size:11px;margin-top:3px}
+.delta-up{color:#1D9E75}
+.delta-dn{color:#D85A30}
+.two-col{display:grid;grid-template-columns:1fr 300px;gap:12px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.card-action{font-size:12px;color:#185FA5;cursor:pointer;display:flex;align-items:center;gap:4px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{padding:8px 12px;text-align:left;color:var(--color-text-tertiary);font-weight:400;border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+tbody td{padding:8px 12px;color:var(--color-text-primary);border-bottom:0.5px solid var(--color-border-tertiary)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--color-background-secondary)}
+.score{font-weight:500;font-size:13px}
+.score.a{color:#0F6E56}
+.score.b{color:#185FA5}
+.score.c{color:#854F0B}
+.score.f{color:#A32D2D}
+.xep-loai{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.xep-loai.gioi{background:#E1F5EE;color:#0F6E56}
+.xep-loai.kha{background:#E6F1FB;color:#185FA5}
+.xep-loai.tb{background:#FAEEDA;color:#854F0B}
+.xep-loai.yeu{background:#FCEBEB;color:#A32D2D}
+.chart-area{padding:16px}
+.mini-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mini-bar-label{font-size:11px;color:var(--color-text-secondary);width:48px;flex-shrink:0}
+.mini-bar-track{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:4px;transition:width 0.6s ease}
+.mini-bar-val{font-size:11px;color:var(--color-text-secondary);width:28px;text-align:right;flex-shrink:0}
+.avatar-sm{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;color:#fff;flex-shrink:0}
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);padding:0 16px}
+.tab{padding:10px 14px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px}
+.tab.active{color:#185FA5;border-bottom-color:#185FA5;font-weight:500}
+.btn-sm{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary)}
+.btn-sm:hover{background:var(--color-background-secondary)}
+.btn-primary{background:#0F2952;color:#fff;border-color:#0F2952}
+.btn-primary:hover{background:#185FA5;border-color:#185FA5}
+.filter-row{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.select-sm{padding:4px 8px;font-size:12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.trend-line{display:flex;align-items:flex-end;gap:3px;height:40px;padding:4px 0}
+.bar-mini{background:#B5D4F4;border-radius:2px 2px 0 0;width:14px;flex-shrink:0;transition:background 0.2s}
+.bar-mini:hover{background:#185FA5}
+.notice{background:#E6F1FB;border-radius:var(--border-radius-md);padding:8px 12px;font-size:11px;color:#0C447C;display:flex;align-items:center;gap:8px}
+</style>
+
+<h2 class="sr-only">Prototype giao diện hệ thống quản lý người học – bảng điều khiển chính</h2>
+
+<div style="padding:1rem 0">
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-text">EduManager</div>
+      <div class="logo-sub">Quản lý đào tạo</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-group">
+        <div class="nav-label">Tổng quan</div>
+        <button class="nav-item active" onclick="showSection('dashboard')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Bảng điều khiển</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Đào tạo</div>
+        <button class="nav-item" onclick="showSection('hocvien')"><i class="ti ti-users" aria-hidden="true"></i>Người học<span class="badge">248</span></button>
+        <button class="nav-item" onclick="showSection('bangdiem')"><i class="ti ti-clipboard-list" aria-hidden="true"></i>Bảng điểm</button>
+        <button class="nav-item" onclick="showSection('lophoc')"><i class="ti ti-building-community" aria-hidden="true"></i>Lớp học<span class="badge">12</span></button>
+        <button class="nav-item"><i class="ti ti-book" aria-hidden="true"></i>Khóa học</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Hệ thống</div>
+        <button class="nav-item"><i class="ti ti-chart-bar" aria-hidden="true"></i>Báo cáo</button>
+        <button class="nav-item"><i class="ti ti-settings" aria-hidden="true"></i>Cài đặt</button>
+      </div>
+    </nav>
+    <div style="padding:12px 16px;border-top:0.5px solid rgba(255,255,255,0.1)">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar" style="width:28px;height:28px;font-size:10px">QT</div>
+        <div>
+          <div style="font-size:12px;color:#fff">Quản trị viên</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.4)">admin@edu.vn</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="page-title" id="page-title">Bảng điều khiển</div>
+          <div class="breadcrumb" id="page-breadcrumb">Tổng quan hệ thống</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-bar"><i class="ti ti-search" aria-hidden="true"></i>Tìm kiếm...</div>
+        <button class="btn-sm"><i class="ti ti-bell" aria-hidden="true"></i></button>
+        <div class="avatar">QT</div>
+      </div>
+    </div>
+
+    <div class="content" id="main-content">
+
+      <!-- DASHBOARD SECTION -->
+      <div id="sec-dashboard">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-users" aria-hidden="true"></i>Tổng người học</div>
+            <div class="stat-value">248</div>
+            <div class="stat-delta delta-up"><i class="ti ti-trending-up" aria-hidden="true"></i> +12 tháng này</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-building-community" aria-hidden="true"></i>Lớp đang học</div>
+            <div class="stat-value">12</div>
+            <div class="stat-delta delta-up"><i class="ti ti-trending-up" aria-hidden="true"></i> 3 khóa mới</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-star" aria-hidden="true"></i>Tỷ lệ xuất sắc</div>
+            <div class="stat-value">34%</div>
+            <div class="stat-delta delta-up"><i class="ti ti-trending-up" aria-hidden="true"></i> +4% so với kỳ trước</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label"><i class="ti ti-alert-circle" aria-hidden="true"></i>Cần chú ý</div>
+            <div class="stat-value">17</div>
+            <div class="stat-delta delta-dn">Điểm dưới trung bình</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Kết quả học tập gần đây</span>
+              <span class="card-action" onclick="showSection('bangdiem')">Xem bảng điểm <i class="ti ti-arrow-right" aria-hidden="true"></i></span>
+            </div>
+            <div class="tabs">
+              <div class="tab active">Tất cả</div>
+              <div class="tab">Lớp A1</div>
+              <div class="tab">Lớp B2</div>
+              <div class="tab">Lớp C3</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr>
+                  <th>Họ tên</th>
+                  <th>Lớp</th>
+                  <th>Lý thuyết</th>
+                  <th>Thực hành</th>
+                  <th>TB</th>
+                  <th>Xếp loại</th>
+                </tr></thead>
+                <tbody>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#1D9E75">NV</div>Nguyễn Văn An</div></td><td style="color:var(--color-text-secondary)">Lớp A1</td><td class="score a">9.2</td><td class="score a">8.8</td><td class="score a">9.0</td><td><span class="xep-loai gioi">Giỏi</span></td></tr>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#185FA5">TT</div>Trần Thị Bình</div></td><td style="color:var(--color-text-secondary)">Lớp A1</td><td class="score b">7.8</td><td class="score b">8.1</td><td class="score b">8.0</td><td><span class="xep-loai kha">Khá</span></td></tr>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#534AB7">LH</div>Lê Hoàng Cường</div></td><td style="color:var(--color-text-secondary)">Lớp B2</td><td class="score b">7.5</td><td class="score b">7.0</td><td class="score b">7.2</td><td><span class="xep-loai kha">Khá</span></td></tr>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#BA7517">PQ</div>Phạm Quang Dũng</div></td><td style="color:var(--color-text-secondary)">Lớp C3</td><td class="score c">6.1</td><td class="score c">5.8</td><td class="score c">5.9</td><td><span class="xep-loai tb">Trung bình</span></td></tr>
+                  <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#993C1D">VT</div>Võ Thị Emilia</div></td><td style="color:var(--color-text-secondary)">Lớp B2</td><td class="score f">4.2</td><td class="score f">3.9</td><td class="score f">4.1</td><td><span class="xep-loai yeu">Yếu</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Phân bố xếp loại</span></div>
+              <div class="chart-area">
+                <div class="mini-bar-row"><div class="mini-bar-label" style="font-size:10px">Xuất sắc</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:20%;background:#1D9E75"></div></div><div class="mini-bar-val">20%</div></div>
+                <div class="mini-bar-row"><div class="mini-bar-label" style="font-size:10px">Giỏi</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:34%;background:#0F6E56"></div></div><div class="mini-bar-val">34%</div></div>
+                <div class="mini-bar-row"><div class="mini-bar-label" style="font-size:10px">Khá</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:29%;background:#185FA5"></div></div><div class="mini-bar-val">29%</div></div>
+                <div class="mini-bar-row"><div class="mini-bar-label" style="font-size:10px">Trung bình</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:10%;background:#BA7517"></div></div><div class="mini-bar-val">10%</div></div>
+                <div class="mini-bar-row"><div class="mini-bar-label" style="font-size:10px">Yếu/Kém</div><div class="mini-bar-track"><div class="mini-bar-fill" style="width:7%;background:#D85A30"></div></div><div class="mini-bar-val">7%</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Điểm TB theo tháng</span></div>
+              <div class="chart-area">
+                <div style="display:flex;align-items:flex-end;gap:4px;height:60px">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1"><div style="background:#B5D4F4;border-radius:2px 2px 0 0;width:100%;height:48px"></div><div style="font-size:9px;color:var(--color-text-tertiary)">T1</div></div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1"><div style="background:#B5D4F4;border-radius:2px 2px 0 0;width:100%;height:42px"></div><div style="font-size:9px;color:var(--color-text-tertiary)">T2</div></div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1"><div style="background:#B5D4F4;border-radius:2px 2px 0 0;width:100%;height:50px"></div><div style="font-size:9px;color:var(--color-text-tertiary)">T3</div></div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1"><div style="background:#85B7EB;border-radius:2px 2px 0 0;width:100%;height:54px"></div><div style="font-size:9px;color:var(--color-text-tertiary)">T4</div></div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1"><div style="background:#378ADD;border-radius:2px 2px 0 0;width:100%;height:58px"></div><div style="font-size:9px;color:var(--color-text-tertiary)">T5</div></div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1"><div style="background:#185FA5;border-radius:2px 2px 0 0;width:100%;height:60px"></div><div style="font-size:9px;color:var(--color-text-tertiary)">T6</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOC VIEN SECTION -->
+      <div id="sec-hocvien" style="display:none">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Danh sách người học</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn-sm"><i class="ti ti-download" aria-hidden="true"></i> Xuất Excel</button>
+              <button class="btn-sm btn-primary"><i class="ti ti-plus" aria-hidden="true"></i> Thêm mới</button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <select class="select-sm"><option>Tất cả lớp</option><option>Lớp A1</option><option>Lớp B2</option><option>Lớp C3</option></select>
+            <select class="select-sm"><option>Tất cả khóa</option><option>Khóa 2023</option><option>Khóa 2024</option></select>
+            <select class="select-sm"><option>Trạng thái</option><option>Đang học</option><option>Đã tốt nghiệp</option><option>Bảo lưu</option></select>
+            <div class="search-bar" style="flex:1;max-width:220px"><i class="ti ti-search" aria-hidden="true"></i>Tìm theo tên, mã số...</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th><input type="checkbox"></th>
+                <th>Mã HV</th>
+                <th>Họ và tên</th>
+                <th>Ngày sinh</th>
+                <th>Lớp</th>
+                <th>Điện thoại</th>
+                <th>Điểm TB</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr></thead>
+              <tbody>
+                <tr><td><input type="checkbox"></td><td style="color:var(--color-text-tertiary)">HV001</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#1D9E75">NV</div>Nguyễn Văn An</div></td><td style="color:var(--color-text-secondary)">15/03/2000</td><td>Lớp A1</td><td style="color:var(--color-text-secondary)">0912 345 678</td><td class="score a">9.0</td><td><span class="xep-loai gioi">Đang học</span></td><td><button class="btn-sm" style="padding:3px 8px"><i class="ti ti-edit" aria-hidden="true"></i></button></td></tr>
+                <tr><td><input type="checkbox"></td><td style="color:var(--color-text-tertiary)">HV002</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#185FA5">TT</div>Trần Thị Bình</div></td><td style="color:var(--color-text-secondary)">22/07/2001</td><td>Lớp A1</td><td style="color:var(--color-text-secondary)">0987 654 321</td><td class="score b">8.0</td><td><span class="xep-loai gioi">Đang học</span></td><td><button class="btn-sm" style="padding:3px 8px"><i class="ti ti-edit" aria-hidden="true"></i></button></td></tr>
+                <tr><td><input type="checkbox"></td><td style="color:var(--color-text-tertiary)">HV003</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#534AB7">LH</div>Lê Hoàng Cường</div></td><td style="color:var(--color-text-secondary)">08/11/1999</td><td>Lớp B2</td><td style="color:var(--color-text-secondary)">0901 111 222</td><td class="score b">7.2</td><td><span class="xep-loai gioi">Đang học</span></td><td><button class="btn-sm" style="padding:3px 8px"><i class="ti ti-edit" aria-hidden="true"></i></button></td></tr>
+                <tr><td><input type="checkbox"></td><td style="color:var(--color-text-tertiary)">HV004</td><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar-sm" style="background:#BA7517">PQ</div>Phạm Quang Dũng</div></td><td style="color:var(--color-text-secondary)">30/05/2002</td><td>Lớp C3</td><td style="color:var(--color-text-secondary)">0933 444 555</td><td class="score c">5.9</td><td><span class="xep-loai tb">Bảo lưu</span></td><td><button class="btn-sm" style="padding:3px 8px"><i class="ti ti-edit" aria-hidden="true"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:0.5px solid var(--color-border-tertiary)">
+            <div style="font-size:12px;color:var(--color-text-secondary)">Hiển thị 1–4 / 248 người học</div>
+            <div style="display:flex;gap:4px">
+              <button class="btn-sm">‹</button>
+              <button class="btn-sm btn-primary">1</button>
+              <button class="btn-sm">2</button>
+              <button class="btn-sm">3</button>
+              <button class="btn-sm">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANG DIEM SECTION -->
+      <div id="sec-bangdiem" style="display:none">
+        <div class="notice" style="margin-bottom:4px"><i class="ti ti-info-circle" aria-hidden="true"></i> Chọn lớp và môn học để xem hoặc nhập điểm. Mọi thay đổi được ghi lịch sử.</div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Bảng điểm – Lớp A1 / Kỳ 1</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn-sm"><i class="ti ti-download" aria-hidden="true"></i> Xuất PDF</button>
+              <button class="btn-sm btn-primary"><i class="ti ti-device-floppy" aria-hidden="true"></i> Lưu điểm</button>
+            </div>
+          </div>
+          <div class="filter-row">
+            <select class="select-sm"><option>Lớp A1</option><option>Lớp B2</option><option>Lớp C3</option></select>
+            <select class="select-sm"><option>Kỳ 1 – 2024</option><option>Kỳ 2 – 2024</option></select>
+            <select class="select-sm"><option>Tất cả môn</option><option>Kinh tế vĩ mô</option><option>Luật lao động</option><option>Tin học</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Mã HV</th>
+                <th>Họ tên</th>
+                <th>Chuyên đề 1</th>
+                <th>Chuyên đề 2</th>
+                <th>Thực hành</th>
+                <th>Tiểu luận</th>
+                <th>Điểm TB</th>
+                <th>Xếp loại</th>
+              </tr></thead>
+              <tbody>
+                <tr><td style="color:var(--color-text-tertiary)">HV001</td><td>Nguyễn Văn An</td>
+                  <td><input type="number" min="0" max="10" value="9" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="9.5" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="8.8" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="8.5" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td class="score a">9.0</td><td><span class="xep-loai gioi">Giỏi</span></td></tr>
+                <tr><td style="color:var(--color-text-tertiary)">HV002</td><td>Trần Thị Bình</td>
+                  <td><input type="number" min="0" max="10" value="8" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="7.8" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="8.1" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="8.2" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td class="score b">8.0</td><td><span class="xep-loai kha">Khá</span></td></tr>
+                <tr><td style="color:var(--color-text-tertiary)">HV003</td><td>Lê Hoàng Cường</td>
+                  <td><input type="number" min="0" max="10" value="7" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="7.5" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="7" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="7.5" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td class="score b">7.2</td><td><span class="xep-loai kha">Khá</span></td></tr>
+                <tr><td style="color:var(--color-text-tertiary)">HV004</td><td>Phạm Quang Dũng</td>
+                  <td><input type="number" min="0" max="10" value="5.5" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="6.0" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="5.8" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td><input type="number" min="0" max="10" value="6.2" style="width:52px;padding:3px 6px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-primary);color:var(--color-text-primary)"></td>
+                  <td class="score c">5.9</td><td><span class="xep-loai tb">Trung bình</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOP HOC SECTION -->
+      <div id="sec-lophoc" style="display:none">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+          <div class="card" style="overflow:visible">
+            <div style="padding:14px 16px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <div>
+                  <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Lớp A1</div>
+                  <div style="font-size:11px;color:var(--color-text-tertiary)">Quản trị kinh doanh – K2024</div>
+                </div>
+                <span class="xep-loai gioi">Đang học</span>
+              </div>
+              <div style="display:flex;gap:16px;margin-bottom:12px">
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Học viên</div><div style="font-size:18px;font-weight:500">32</div></div>
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Điểm TB</div><div style="font-size:18px;font-weight:500;color:#185FA5">7.8</div></div>
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Đạt</div><div style="font-size:18px;font-weight:500;color:#1D9E75">94%</div></div>
+              </div>
+              <div style="background:var(--color-background-secondary);border-radius:4px;height:4px;margin-bottom:8px"><div style="background:#185FA5;width:72%;height:100%;border-radius:4px"></div></div>
+              <div style="font-size:11px;color:var(--color-text-tertiary)">Tiến độ khóa học: 72%</div>
+            </div>
+            <div style="border-top:0.5px solid var(--color-border-tertiary);padding:8px 16px;display:flex;gap:8px">
+              <button class="btn-sm" style="flex:1;justify-content:center" onclick="showSection('bangdiem')"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Bảng điểm</button>
+              <button class="btn-sm" style="flex:1;justify-content:center"><i class="ti ti-users" aria-hidden="true"></i> Học viên</button>
+            </div>
+          </div>
+          <div class="card" style="overflow:visible">
+            <div style="padding:14px 16px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <div>
+                  <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Lớp B2</div>
+                  <div style="font-size:11px;color:var(--color-text-tertiary)">Kế toán tài chính – K2024</div>
+                </div>
+                <span class="xep-loai gioi">Đang học</span>
+              </div>
+              <div style="display:flex;gap:16px;margin-bottom:12px">
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Học viên</div><div style="font-size:18px;font-weight:500">28</div></div>
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Điểm TB</div><div style="font-size:18px;font-weight:500;color:#185FA5">7.1</div></div>
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Đạt</div><div style="font-size:18px;font-weight:500;color:#1D9E75">89%</div></div>
+              </div>
+              <div style="background:var(--color-background-secondary);border-radius:4px;height:4px;margin-bottom:8px"><div style="background:#185FA5;width:55%;height:100%;border-radius:4px"></div></div>
+              <div style="font-size:11px;color:var(--color-text-tertiary)">Tiến độ khóa học: 55%</div>
+            </div>
+            <div style="border-top:0.5px solid var(--color-border-tertiary);padding:8px 16px;display:flex;gap:8px">
+              <button class="btn-sm" style="flex:1;justify-content:center" onclick="showSection('bangdiem')"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Bảng điểm</button>
+              <button class="btn-sm" style="flex:1;justify-content:center"><i class="ti ti-users" aria-hidden="true"></i> Học viên</button>
+            </div>
+          </div>
+          <div class="card" style="overflow:visible">
+            <div style="padding:14px 16px">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <div>
+                  <div style="font-size:14px;font-weight:500;color:var(--color-text-primary)">Lớp C3</div>
+                  <div style="font-size:11px;color:var(--color-text-tertiary)">Marketing – K2023</div>
+                </div>
+                <span class="xep-loai kha" style="background:#FAEEDA;color:#854F0B">Kết thúc</span>
+              </div>
+              <div style="display:flex;gap:16px;margin-bottom:12px">
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Học viên</div><div style="font-size:18px;font-weight:500">35</div></div>
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Điểm TB</div><div style="font-size:18px;font-weight:500;color:#185FA5">6.8</div></div>
+                <div><div style="font-size:11px;color:var(--color-text-tertiary)">Đạt</div><div style="font-size:18px;font-weight:500;color:#1D9E75">82%</div></div>
+              </div>
+              <div style="background:var(--color-background-secondary);border-radius:4px;height:4px;margin-bottom:8px"><div style="background:#888780;width:100%;height:100%;border-radius:4px"></div></div>
+              <div style="font-size:11px;color:var(--color-text-tertiary)">Hoàn thành – đã cấp chứng chỉ</div>
+            </div>
+            <div style="border-top:0.5px solid var(--color-border-tertiary);padding:8px 16px;display:flex;gap:8px">
+              <button class="btn-sm" style="flex:1;justify-content:center" onclick="showSection('bangdiem')"><i class="ti ti-clipboard-list" aria-hidden="true"></i> Bảng điểm</button>
+              <button class="btn-sm" style="flex:1;justify-content:center"><i class="ti ti-certificate" aria-hidden="true"></i> Chứng chỉ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function showSection(name){
+  ['dashboard','hocvien','bangdiem','lophoc'].forEach(s=>{
+    document.getElementById('sec-'+s).style.display='none';
+  });
+  document.getElementById('sec-'+name).style.display='';
+  const titles={dashboard:'Bảng điều khiển',hocvien:'Quản lý người học',bangdiem:'Bảng điểm',lophoc:'Quản lý lớp học'};
+  const subs={dashboard:'Tổng quan hệ thống',hocvien:'Danh sách & hồ sơ học viên',bangdiem:'Nhập và xem điểm thi',lophoc:'Các lớp & khóa học'};
+  document.getElementById('page-title').textContent=titles[name]||name;
+  document.getElementById('page-breadcrumb').textContent=subs[name]||'';
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+}
+</script>

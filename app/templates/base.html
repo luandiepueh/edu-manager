@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EduManager{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="flash-container" id="flash-container">
+  {% for category, message in messages %}
+  <div class="flash-msg {{ category }}">
+    {% if category == 'success' %}<i class="ti ti-circle-check"></i>
+    {% elif category == 'danger' %}<i class="ti ti-alert-circle"></i>
+    {% else %}<i class="ti ti-info-circle"></i>{% endif %}
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+<script>setTimeout(()=>{const c=document.getElementById('flash-container');if(c){c.style.transition='opacity 0.4s';c.style.opacity='0';setTimeout(()=>c.remove(),400)}},3500)</script>
+{% endif %}
+{% endwith %}
+
+<div class="app">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-school"></i></div>
+      <div class="logo-text">EduManager</div>
+      <div class="logo-sub">Quản lý đào tạo</div>
+    </div>
+
+    <nav class="nav">
+
+      {% if current_user.role == 'admin' %}
+      <div class="nav-section">
+        <div class="nav-label">Tổng quan</div>
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="nav-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+          <i class="ti ti-layout-dashboard"></i>Bảng điều khiển
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Đào tạo</div>
+        <a href="{{ url_for('admin.students') }}"
+           class="nav-item {% if 'student' in (request.endpoint or '') %}active{% endif %}">
+          <i class="ti ti-users"></i>Người học
+          <span class="nav-badge" id="nav-student-count"></span>
+        </a>
+        <a href="{{ url_for('admin.grades') }}"
+           class="nav-item {% if request.endpoint == 'admin.grades' %}active{% endif %}">
+          <i class="ti ti-clipboard-list"></i>Bảng điểm
+        </a>
+        <a href="{{ url_for('admin.classes') }}"
+           class="nav-item {% if request.endpoint == 'admin.classes' %}active{% endif %}">
+          <i class="ti ti-building-community"></i>Lớp học
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Hệ thống</div>
+        <a href="{{ url_for('admin.users') }}"
+           class="nav-item {% if 'users' in (request.endpoint or '') or 'teacher' in (request.endpoint or '') %}active{% endif %}">
+          <i class="ti ti-user-cog"></i>Giáo viên
+        </a>
+      </div>
+
+      {% elif current_user.role == 'teacher' %}
+      <div class="nav-section">
+        <div class="nav-label">Giảng dạy</div>
+        <a href="{{ url_for('teacher.dashboard') }}"
+           class="nav-item {% if request.endpoint == 'teacher.dashboard' %}active{% endif %}">
+          <i class="ti ti-layout-dashboard"></i>Lớp của tôi
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">Điểm số</div>
+        <a href="{{ url_for('teacher.dashboard') }}"
+           class="nav-item {% if request.endpoint == 'teacher.grades' %}active{% endif %}">
+          <i class="ti ti-clipboard-list"></i>Nhập & quản lý điểm
+        </a>
+      </div>
+
+      {% elif current_user.role == 'student' %}
+      <div class="nav-section">
+        <div class="nav-label">Học tập</div>
+        <a href="{{ url_for('student.dashboard') }}"
+           class="nav-item {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+          <i class="ti ti-chart-bar"></i>Kết quả học tập
+        </a>
+      </div>
+      {% endif %}
+
+    </nav>
+
+    <!-- Sidebar footer / user -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="avatar" style="background:{{ current_user.avatar_color }};width:34px;height:34px;font-size:11px;flex-shrink:0">
+          {{ current_user.initials }}
+        </div>
+        <div style="min-width:0;flex:1">
+          <div class="sidebar-user-name">{{ current_user.name }}</div>
+          <div class="sidebar-user-role">
+            {% if current_user.role == 'admin' %}Quản trị viên
+            {% elif current_user.role == 'teacher' %}Giáo viên
+            {% else %}Học viên • {{ current_user.student_code or '' }}{% endif %}
+          </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="sidebar-logout" title="Đăng xuất">
+          <i class="ti ti-logout" style="font-size:16px"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <div class="page-title">{% block page_title %}{% endblock %}</div>
+        <div class="page-sub">{% block page_sub %}{% endblock %}</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <i class="ti ti-search"></i>
+          <span style="font-size:13px">Tìm kiếm...</span>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="topbar-btn" title="Đăng xuất">
+          <i class="ti ti-logout"></i>
+        </a>
+        <div class="avatar" style="background:{{ current_user.avatar_color }};cursor:pointer" title="{{ current_user.name }}">
+          {{ current_user.initials }}
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>
