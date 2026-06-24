@@ -36,8 +36,11 @@ GRADES = [
 ]
 
 with app.app_context():
-    db.drop_all()
     db.create_all()
+
+    if User.query.first() is not None:
+        print("Database da co du lieu, bo qua seed.")
+        exit(0)
 
     # Admin
     admin = User(name='Quản trị viên', email='admin@edu.vn', role='admin', avatar_color='#0F2952')
