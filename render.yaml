@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: edu-manager
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python seed.py
+    startCommand: python wsgi.py
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.12.0
