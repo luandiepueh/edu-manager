@@ -7,7 +7,7 @@ Tech stack: Flask + SQLAlchemy + Flask-Login + Waitress + PostgreSQL (Supabase).
 ## Deploy
 - **Production URL**: https://edu-manager-69jm.onrender.com
 - **Hosting**: Render.com (free tier, Python web service)
-- **Database**: Supabase PostgreSQL (persistent, không mất khi restart)
+- **Database**: Neon.tech PostgreSQL (persistent, free, không bị pause)
 - **Repo GitHub**: https://github.com/luandiepueh/edu-manager
 
 ## Quy trình cập nhật code
@@ -28,7 +28,13 @@ Không cần làm gì thêm. Render tự detect push và redeploy.
 
 ## Biến môi trường trên Render
 - `SECRET_KEY`: tự generate (đã set)
-- `DATABASE_URL`: connection string Supabase PostgreSQL (đã set)
+- `DATABASE_URL`: connection string Neon.tech PostgreSQL (đã set)
+  - Format: `postgresql://neondb_owner:***@ep-noisy-feather-ata4b57r.c-9.us-east-1.aws.neon.tech/neondb?sslmode=require`
+
+## Database
+- **Provider**: Neon.tech (free tier, không pause, 512MB)
+- **Tại sao Neon thay vì Supabase**: Supabase free pause project sau 1 tuần không dùng → Neon không có giới hạn này
+- **Tại sao Neon thay vì Render PostgreSQL**: Render PostgreSQL tốn $7/tháng
 
 ## Cấu trúc project
 ```
